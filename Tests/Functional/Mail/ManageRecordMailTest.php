@@ -22,6 +22,7 @@ use JWeiland\Pforum\Tests\Functional\Fixtures\Mail\FailingTransport;
 use JWeiland\Pforum\Tests\Functional\Traits\ExtbaseRequestTrait;
 use JWeiland\Pforum\Tests\Functional\Traits\MailTestTrait;
 use PHPUnit\Framework\Attributes\Test;
+use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
 use Symfony\Component\Mailer\Transport\TransportInterface;
 use TYPO3\TestingFramework\Core\Functional\FunctionalTestCase;
 
@@ -51,7 +52,7 @@ class ManageRecordMailTest extends FunctionalTestCase
     {
         $subject = $this->createSubject(new CapturingTransport());
 
-        self::assertTrue($subject->send($this->getTopic(2), $this->getMailSettings('topic', true), $this->createExtbaseRequest()));
+        $subject->send($this->getTopic(2), $this->getMailSettings('topic', true), $this->createExtbaseRequest());
 
         $mails = CapturingTransport::getMails();
         self::assertCount(1, $mails);
@@ -118,7 +119,7 @@ class ManageRecordMailTest extends FunctionalTestCase
     {
         $subject = $this->createSubject(new CapturingTransport());
 
-        self::assertTrue($subject->send($this->getPost(2), $this->getMailSettings('post', true), $this->createExtbaseRequest()));
+        $subject->send($this->getPost(2), $this->getMailSettings('post', true), $this->createExtbaseRequest());
 
         $mail = CapturingTransport::getMails()[0];
         $tokenService = $this->get(AnonymousAccessTokenService::class);
@@ -131,17 +132,17 @@ class ManageRecordMailTest extends FunctionalTestCase
     }
 
     #[Test]
-    public function sendReturnsFalseForRecordWithoutUser(): void
+    public function sendSendsNoMailForRecordWithoutUser(): void
     {
         $subject = $this->createSubject(new CapturingTransport());
 
-        self::assertFalse($subject->send(new Topic(), $this->getMailSettings(), $this->createExtbaseRequest()));
-        self::assertFalse($subject->send(new Post(), $this->getMailSettings('post'), $this->createExtbaseRequest()));
+        $subject->send(new Topic(), $this->getMailSettings(), $this->createExtbaseRequest());
+        $subject->send(new Post(), $this->getMailSettings('post'), $this->createExtbaseRequest());
         self::assertSame([], CapturingTransport::getMails());
     }
 
     #[Test]
-    public function sendReturnsFalseForInvalidEmailOfUser(): void
+    public function sendSendsNoMailForInvalidEmailOfUser(): void
     {
         $user = new AnonymousUser();
         $user->setEmail('not-an-email');
@@ -150,33 +151,37 @@ class ManageRecordMailTest extends FunctionalTestCase
         $topic->setAnonymousUser($user);
         $subject = $this->createSubject(new CapturingTransport());
 
-        self::assertFalse($subject->send($topic, $this->getMailSettings(), $this->createExtbaseRequest()));
+        $subject->send($topic, $this->getMailSettings(), $this->createExtbaseRequest());
         self::assertSame([], CapturingTransport::getMails());
     }
 
     #[Test]
-    public function sendReturnsFalseWithoutSender(): void
+    public function sendThrowsExceptionWithoutSender(): void
     {
         $GLOBALS['TYPO3_CONF_VARS']['MAIL']['defaultMailFromAddress'] = '';
         $subject = $this->createSubject(new CapturingTransport(), new ExtConf());
 
-        self::assertFalse($subject->send($this->getTopic(2), $this->getMailSettings(), $this->createExtbaseRequest()));
-        self::assertSame([], CapturingTransport::getMails());
+        $this->expectException(\InvalidArgumentException::class);
+        $this->expectExceptionCode(1604694223);
+
+        $subject->send($this->getTopic(2), $this->getMailSettings(), $this->createExtbaseRequest());
     }
 
     #[Test]
-    public function sendReturnsFalseIfTransportFails(): void
+    public function sendThrowsExceptionIfTransportFails(): void
     {
         $subject = $this->createSubject(new FailingTransport());
 
-        self::assertFalse($subject->send($this->getTopic(2), $this->getMailSettings(), $this->createExtbaseRequest()));
+        $this->expectException(TransportExceptionInterface::class);
+
+        $subject->send($this->getTopic(2), $this->getMailSettings(), $this->createExtbaseRequest());
     }
 
     private function createSubject(TransportInterface $transport, ?ExtConf $extConf = null): ManageRecordMail
     {
         return new ManageRecordMail(
             $this->get(AnonymousAccessTokenService::class),
-            $this->createPforumMailer($transport, $extConf),
+            ...$this->getMailDependencies($transport, $extConf),
         );
     }
 }

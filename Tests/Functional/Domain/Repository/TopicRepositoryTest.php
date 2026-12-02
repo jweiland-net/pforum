@@ -17,6 +17,7 @@ use JWeiland\Pforum\Domain\Repository\ForumRepository;
 use JWeiland\Pforum\Domain\Repository\TopicRepository;
 use JWeiland\Pforum\Tests\Functional\Traits\ExtbaseRequestTrait;
 use PHPUnit\Framework\Attributes\Test;
+use TYPO3\CMS\Extbase\Persistence\QueryResultInterface;
 use TYPO3\TestingFramework\Core\Functional\FunctionalTestCase;
 
 /**
@@ -54,7 +55,7 @@ class TopicRepositoryTest extends FunctionalTestCase
     {
         self::assertSame(
             [1, 2, 3],
-            $this->getUids($this->subject->findByForum($this->getForum(1), true)->toArray()),
+            $this->getUids($this->withHidden($this->subject->findByForum($this->getForum(1)))->toArray()),
         );
     }
 
@@ -64,8 +65,8 @@ class TopicRepositoryTest extends FunctionalTestCase
         $forum = $this->getForum(1);
 
         self::assertNotContains(5, $this->getUids($this->subject->findByForum($forum)->toArray()));
-        self::assertNotContains(5, $this->getUids($this->subject->findByForum($forum, true)->toArray()));
-        self::assertNotContains(7, $this->getUids($this->subject->findByForum($forum, true)->toArray()));
+        self::assertNotContains(5, $this->getUids($this->withHidden($this->subject->findByForum($forum))->toArray()));
+        self::assertNotContains(7, $this->getUids($this->withHidden($this->subject->findByForum($forum))->toArray()));
     }
 
     #[Test]
@@ -134,5 +135,19 @@ class TopicRepositoryTest extends FunctionalTestCase
     private function getUids(array $topics): array
     {
         return array_map(static fn(Topic $topic): int => (int)$topic->getUid(), $topics);
+    }
+
+    /**
+     * Includes hidden records like the controllers do for admins
+     *
+     * @template T of object
+     * @param QueryResultInterface<int, T> $queryResult
+     * @return QueryResultInterface<int, T>
+     */
+    private function withHidden(QueryResultInterface $queryResult): QueryResultInterface
+    {
+        $queryResult->getQuery()->getQuerySettings()->setIgnoreEnableFields(true)->setEnableFieldsToBeIgnored(['disabled']);
+
+        return $queryResult;
     }
 }

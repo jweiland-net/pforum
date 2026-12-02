@@ -17,6 +17,7 @@ use JWeiland\Pforum\Domain\Repository\PostRepository;
 use JWeiland\Pforum\Domain\Repository\TopicRepository;
 use JWeiland\Pforum\Tests\Functional\Traits\ExtbaseRequestTrait;
 use PHPUnit\Framework\Attributes\Test;
+use TYPO3\CMS\Extbase\Persistence\QueryResultInterface;
 use TYPO3\TestingFramework\Core\Functional\FunctionalTestCase;
 
 /**
@@ -52,7 +53,7 @@ class PostRepositoryTest extends FunctionalTestCase
     #[Test]
     public function findByTopicWithHiddenReturnsHiddenPostsOnStoragePage(): void
     {
-        $uids = $this->getUids($this->subject->findByTopic($this->getTopic(1), true)->toArray());
+        $uids = $this->getUids($this->withHidden($this->subject->findByTopic($this->getTopic(1)))->toArray());
 
         // Posts 1 and 2 have the same creation date
         self::assertSame(8, $uids[0]);
@@ -65,8 +66,8 @@ class PostRepositoryTest extends FunctionalTestCase
         $topic = $this->getTopic(1);
 
         self::assertNotContains(5, $this->getUids($this->subject->findByTopic($topic)->toArray()));
-        self::assertNotContains(5, $this->getUids($this->subject->findByTopic($topic, true)->toArray()));
-        self::assertNotContains(7, $this->getUids($this->subject->findByTopic($topic, true)->toArray()));
+        self::assertNotContains(5, $this->getUids($this->withHidden($this->subject->findByTopic($topic))->toArray()));
+        self::assertNotContains(7, $this->getUids($this->withHidden($this->subject->findByTopic($topic))->toArray()));
     }
 
     #[Test]
@@ -129,5 +130,19 @@ class PostRepositoryTest extends FunctionalTestCase
     private function getUids(array $posts): array
     {
         return array_map(static fn(Post $post): int => (int)$post->getUid(), $posts);
+    }
+
+    /**
+     * Includes hidden records like the controllers do for admins
+     *
+     * @template T of object
+     * @param QueryResultInterface<int, T> $queryResult
+     * @return QueryResultInterface<int, T>
+     */
+    private function withHidden(QueryResultInterface $queryResult): QueryResultInterface
+    {
+        $queryResult->getQuery()->getQuerySettings()->setIgnoreEnableFields(true)->setEnableFieldsToBeIgnored(['disabled']);
+
+        return $queryResult;
     }
 }

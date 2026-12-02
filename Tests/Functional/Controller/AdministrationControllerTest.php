@@ -106,7 +106,7 @@ class AdministrationControllerTest extends FunctionalTestCase
 
         $content = (string)$this->request('listHiddenTopics')->getBody();
 
-        self::assertStringContainsString('[OK] Topic activated: Topic "Hidden topic of Jane" was activated.', $content);
+        self::assertStringContainsString('[INFO] Topic activated: Topic "Hidden topic of Jane" was activated.', $content);
         self::assertStringNotContainsString('<td>Hidden topic of Jane</td>', $content);
         self::assertStringContainsString('<td>Hidden topic of owner</td>', $content);
     }
@@ -121,7 +121,7 @@ class AdministrationControllerTest extends FunctionalTestCase
         self::assertSame(0, (int)$this->getRecord('post', 2)['hidden']);
 
         $content = (string)$this->request('listHiddenPosts')->getBody();
-        self::assertStringContainsString('[OK] Post activated: Post "Hidden reply" was activated.', $content);
+        self::assertStringContainsString('[INFO] Post activated: Post "Hidden reply" was activated.', $content);
     }
 
     #[Test]
