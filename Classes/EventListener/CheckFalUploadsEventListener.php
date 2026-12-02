@@ -55,7 +55,7 @@ final readonly class CheckFalUploadsEventListener
         }
 
         $argumentName = $this->getArgumentName($controllerActionEvent);
-        if ($argumentName === '') {
+        if ($argumentName === '' || !$controllerActionEvent->getArguments()->hasArgument($argumentName)) {
             return;
         }
 

@@ -54,7 +54,7 @@ final readonly class ApplyUploadFolderEventListener
         }
 
         $argumentName = $this->getArgumentName($controllerActionEvent);
-        if ($argumentName === '') {
+        if ($argumentName === '' || !$controllerActionEvent->getArguments()->hasArgument($argumentName)) {
             return;
         }
 
