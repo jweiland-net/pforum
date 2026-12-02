@@ -72,11 +72,10 @@ class AdministrationController extends ActionController
 
     protected function createShortcutButton(): void
     {
-        $buttonBar = $this->moduleTemplate->getDocHeaderComponent()->getButtonBar();
-        $shortcutButton = $this->componentFactory->createShortcutButton()
-            ->setRouteIdentifier($this->request->getAttribute('module')->getIdentifier())
-            ->setDisplayName('Shortcut Button');
-        $buttonBar->addButton($shortcutButton, ButtonBar::BUTTON_POSITION_RIGHT);
+        $this->moduleTemplate->getDocHeaderComponent()->setShortcutContext(
+            $this->request->getAttribute('module')->getIdentifier(),
+            'Shortcut Button',
+        );
     }
 
     public function indexAction(): ResponseInterface
