@@ -11,8 +11,11 @@ declare(strict_types=1);
 
 namespace JWeiland\Pforum\Controller;
 
+use JWeiland\Pforum\Domain\Model\Post;
+use JWeiland\Pforum\Domain\Model\Topic;
 use JWeiland\Pforum\Domain\Repository\PostRepository;
 use JWeiland\Pforum\Domain\Repository\TopicRepository;
+use JWeiland\Pforum\Utility\TypeCaster;
 use Psr\Http\Message\ResponseInterface;
 use TYPO3\CMS\Backend\Module\ModuleInterface;
 use TYPO3\CMS\Backend\Template\Components\ButtonBar;
@@ -106,7 +109,11 @@ class AdministrationController extends ActionController
 
     public function activateTopicAction(): ResponseInterface
     {
-        $topicRecord = $this->topicRepository->findHiddenObject($this->request->getArgument('record'));
+        $topicRecord = $this->topicRepository->findHiddenObject($this->getRecordUid());
+        if (!$topicRecord instanceof Topic) {
+            return $this->redirect('listHiddenTopics');
+        }
+
         $topicRecord->setHidden(false);
         $this->topicRepository->update($topicRecord);
         $this->addFlashMessage(
@@ -121,7 +128,11 @@ class AdministrationController extends ActionController
 
     public function activatePostAction(): ResponseInterface
     {
-        $postRecord = $this->postRepository->findHiddenObject($this->request->getArgument('record'));
+        $postRecord = $this->postRepository->findHiddenObject($this->getRecordUid());
+        if (!$postRecord instanceof Post) {
+            return $this->redirect('listHiddenPosts');
+        }
+
         $postRecord->setHidden(false);
         $this->postRepository->update($postRecord);
         $this->addFlashMessage(
@@ -135,11 +146,26 @@ class AdministrationController extends ActionController
 
     protected function getBackendUser(): BackendUserAuthentication
     {
-        return $GLOBALS['BE_USER'];
+        $backendUser = $GLOBALS['BE_USER'] ?? null;
+        if (!$backendUser instanceof BackendUserAuthentication) {
+            throw new \RuntimeException('The backend module requires a backend user.', 1764000003);
+        }
+
+        return $backendUser;
+    }
+
+    private function getRecordUid(): int
+    {
+        return $this->request->hasArgument('record') ? TypeCaster::toInt($this->request->getArgument('record')) : 0;
     }
 
     private function getLanguageService(): LanguageService
     {
-        return $GLOBALS['LANG'];
+        $languageService = $GLOBALS['LANG'] ?? null;
+        if (!$languageService instanceof LanguageService) {
+            throw new \RuntimeException('The backend module requires a language service.', 1764000004);
+        }
+
+        return $languageService;
     }
 }

@@ -13,6 +13,7 @@ namespace JWeiland\Pforum\Updates;
 
 use JWeiland\Pforum\Domain\RecordType;
 use JWeiland\Pforum\Service\PathSegmentService;
+use JWeiland\Pforum\Utility\TypeCaster;
 use TYPO3\CMS\Core\Attribute\UpgradeWizard;
 use TYPO3\CMS\Core\Database\ConnectionPool;
 use TYPO3\CMS\Core\Database\Query\QueryBuilder;
@@ -45,7 +46,7 @@ final readonly class PathSegmentUpdate implements UpgradeWizardInterface
     public function updateNecessary(): bool
     {
         foreach (RecordType::cases() as $recordType) {
-            if ((int)$this->getQueryBuilderForEmptyPathSegments($recordType)->count('uid')->executeQuery()->fetchOne() > 0) {
+            if (TypeCaster::toInt($this->getQueryBuilderForEmptyPathSegments($recordType)->count('uid')->executeQuery()->fetchOne()) > 0) {
                 return true;
             }
         }
@@ -58,7 +59,7 @@ final readonly class PathSegmentUpdate implements UpgradeWizardInterface
         foreach (RecordType::cases() as $recordType) {
             $result = $this->getQueryBuilderForEmptyPathSegments($recordType)->select('uid')->executeQuery();
             while ($uid = $result->fetchOne()) {
-                $this->pathSegmentService->generate($recordType, (int)$uid);
+                $this->pathSegmentService->generate($recordType, TypeCaster::toInt($uid));
             }
         }
 
