@@ -20,8 +20,8 @@ use PHPUnit\Framework\Attributes\Test;
 use TYPO3\TestingFramework\Core\Functional\FunctionalTestCase;
 
 /**
- * Publishing a topic or post dispatches RecordPublishedEvent. The author of
- * the topic gets the mail PforumNewPost for new visible posts only.
+ * The author of a topic gets the mail PforumNewPost, when a visible post is
+ * created or a hidden post is activated.
  */
 class RecordPublishedMailTest extends FunctionalTestCase
 {

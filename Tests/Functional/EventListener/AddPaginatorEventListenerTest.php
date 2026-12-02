@@ -24,6 +24,7 @@ use PHPUnit\Framework\Attributes\Test;
 use TYPO3\CMS\Core\Pagination\SimplePagination;
 use TYPO3\CMS\Extbase\Mvc\Request;
 use TYPO3\CMS\Extbase\Pagination\QueryResultPaginator;
+use TYPO3\CMS\Extbase\Persistence\QueryResultInterface;
 use TYPO3\TestingFramework\Core\Functional\FunctionalTestCase;
 
 /**
@@ -95,7 +96,7 @@ class AddPaginatorEventListenerTest extends FunctionalTestCase
     #[Test]
     public function topicShowPaginatesPosts(): void
     {
-        $posts = $this->get(PostRepository::class)->findByTopic($this->getTopic(1), true);
+        $posts = $this->withHidden($this->get(PostRepository::class)->findByTopic($this->getTopic(1)));
 
         $event = $this->dispatch('Topic', 'show', ['posts' => $posts], ['pageBrowser' => ['itemsPerPage' => '1']]);
 
@@ -208,7 +209,7 @@ class AddPaginatorEventListenerTest extends FunctionalTestCase
 
     private function findTopics(): object
     {
-        return $this->get(TopicRepository::class)->findByForum($this->getForum(1), true);
+        return $this->withHidden($this->get(TopicRepository::class)->findByForum($this->getForum(1)));
     }
 
     private function getForum(int $uid): Forum
@@ -239,5 +240,19 @@ class AddPaginatorEventListenerTest extends FunctionalTestCase
         }
 
         return $uids;
+    }
+
+    /**
+     * Includes hidden records like the controllers do for admins
+     *
+     * @template T of object
+     * @param QueryResultInterface<int, T> $queryResult
+     * @return QueryResultInterface<int, T>
+     */
+    private function withHidden(QueryResultInterface $queryResult): QueryResultInterface
+    {
+        $queryResult->getQuery()->getQuerySettings()->setIgnoreEnableFields(true)->setEnableFieldsToBeIgnored(['disabled']);
+
+        return $queryResult;
     }
 }

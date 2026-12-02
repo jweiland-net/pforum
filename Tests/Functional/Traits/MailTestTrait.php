@@ -17,9 +17,7 @@ use JWeiland\Pforum\Domain\Model\Topic;
 use JWeiland\Pforum\Domain\Repository\PostRepository;
 use JWeiland\Pforum\Domain\Repository\TopicRepository;
 use JWeiland\Pforum\Mail\MailTemplatePathsFactory;
-use JWeiland\Pforum\Mail\PforumMailer;
 use JWeiland\Pforum\Tests\Functional\Fixtures\Mail\CapturingTransport;
-use Psr\Log\NullLogger;
 use Symfony\Component\Mailer\Transport\TransportInterface;
 use TYPO3\CMS\Core\Mail\Mailer;
 
@@ -52,14 +50,19 @@ trait MailTestTrait
         ];
     }
 
-    private function createPforumMailer(TransportInterface $transport, ?ExtConf $extConf = null): PforumMailer
+    /**
+     * Arguments of the constructors of the mails: paths of the templates,
+     * sender and mailer
+     *
+     * @return array{MailTemplatePathsFactory, ExtConf, Mailer}
+     */
+    private function getMailDependencies(TransportInterface $transport, ?ExtConf $extConf = null): array
     {
-        return new PforumMailer(
+        return [
             $this->get(MailTemplatePathsFactory::class),
             $extConf ?? new ExtConf('forum@example.com', 'Forum'),
             new Mailer($transport),
-            new NullLogger(),
-        );
+        ];
     }
 
     private function getTopic(int $uid): Topic
