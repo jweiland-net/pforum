@@ -19,7 +19,6 @@ use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\MockObject\MockObject;
 use Psr\Http\Message\ServerRequestInterface;
 use Psr\Http\Message\UriInterface;
-use Psr\Log\LoggerInterface;
 use TYPO3\CMS\Core\Http\Uri;
 use TYPO3\CMS\Core\Localization\LanguageService;
 use TYPO3\CMS\Core\Localization\LanguageServiceFactory;
@@ -44,8 +43,6 @@ class RichTextEditorOptionsTest extends UnitTestCase
 
     private SystemResourcePublisherInterface&MockObject $resourcePublisher;
 
-    private LoggerInterface&MockObject $logger;
-
     private RichTextEditorOptions $subject;
 
     protected function setUp(): void
@@ -54,9 +51,8 @@ class RichTextEditorOptionsTest extends UnitTestCase
 
         $this->systemResourceFactory = $this->createMock(SystemResourceFactory::class);
         $this->resourcePublisher = $this->createMock(SystemResourcePublisherInterface::class);
-        $this->logger = $this->createMock(LoggerInterface::class);
 
-        $this->subject = new RichTextEditorOptions($this->systemResourceFactory, $this->resourcePublisher, $this->logger);
+        $this->subject = new RichTextEditorOptions($this->systemResourceFactory, $this->resourcePublisher);
     }
 
     /**
@@ -201,16 +197,10 @@ class RichTextEditorOptionsTest extends UnitTestCase
     }
 
     #[Test]
-    public function missingTranslationFileResultsInEmptyTranslationUrlAndDebugLog(): void
+    public function missingTranslationFileResultsInEmptyTranslationUrl(): void
     {
         $this->mockTranslation(null);
         $this->systemResourceFactory->method('createPublicResource')->willThrowException(new SystemResourceException('missing', 1));
-        $this->logger
-            ->expects($this->once())
-            ->method('debug')
-            ->with('No CKEditor translation "{file}" available', self::callback(
-                static fn(array $context): bool => $context['file'] === 'EXT:foo/de.js' && $context['exception'] instanceof SystemResourceException,
-            ));
 
         $options = $this->subject->getEditorOptions($this->createRequest('de-DE'), $this->createConfiguration(), 'EXT:foo');
 

@@ -11,12 +11,14 @@ declare(strict_types=1);
 
 namespace JWeiland\Pforum\Tests\Unit\EventListener;
 
+use JWeiland\Checkfaluploads\Validation\Validator\CheckFalUploadValidator;
 use JWeiland\Pforum\Event\PreProcessControllerActionEvent;
 use JWeiland\Pforum\EventListener\CheckFalUploadsEventListener;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\MockObject\MockObject;
 use TYPO3\CMS\Core\Package\PackageManager;
+use TYPO3\CMS\Core\Utility\ExtensionManagementUtility;
 use TYPO3\CMS\Extbase\Mvc\Controller\Argument;
 use TYPO3\CMS\Extbase\Mvc\Controller\Arguments;
 use TYPO3\CMS\Extbase\Mvc\Controller\FileUploadConfiguration;
@@ -30,7 +32,7 @@ use TYPO3\TestingFramework\Core\Unit\UnitTestCase;
  */
 class CheckFalUploadsEventListenerTest extends UnitTestCase
 {
-    private const VALIDATOR_CLASS = 'JWeiland\\Checkfaluploads\\Validation\\Validator\\CheckFalUploadValidator';
+    private const VALIDATOR_CLASS = CheckFalUploadValidator::class;
 
     private ValidatorResolver&MockObject $validatorResolver;
 
@@ -44,7 +46,9 @@ class CheckFalUploadsEventListenerTest extends UnitTestCase
 
         $this->validatorResolver = $this->createMock(ValidatorResolver::class);
         $this->packageManager = $this->createMock(PackageManager::class);
-        $this->subject = new CheckFalUploadsEventListener($this->validatorResolver, $this->packageManager);
+        // The listener checks the extension with ExtensionManagementUtility::isLoaded()
+        ExtensionManagementUtility::setPackageManager($this->packageManager);
+        $this->subject = new CheckFalUploadsEventListener($this->validatorResolver);
     }
 
     private function createRequest(string $controllerName, string $actionName): RequestInterface&MockObject

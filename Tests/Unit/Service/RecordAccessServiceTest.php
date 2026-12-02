@@ -15,12 +15,12 @@ use JWeiland\Pforum\Configuration\ForumSettings;
 use JWeiland\Pforum\Domain\Model\FrontendUser;
 use JWeiland\Pforum\Domain\Model\Post;
 use JWeiland\Pforum\Domain\Model\Topic;
+use JWeiland\Pforum\Domain\RecordType;
 use JWeiland\Pforum\Security\AnonymousAccessTokenService;
 use JWeiland\Pforum\Service\RecordAccessService;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\MockObject\MockObject;
-use Psr\Log\LoggerInterface;
 use TYPO3\CMS\Core\Context\Context;
 use TYPO3\CMS\Core\Crypto\HashAlgo;
 use TYPO3\CMS\Core\Crypto\HashService;
@@ -53,7 +53,7 @@ class RecordAccessServiceTest extends UnitTestCase
 
         $this->context = $this->createMock(Context::class);
         $this->hashService = new HashService();
-        $this->tokenService = new AnonymousAccessTokenService($this->hashService, self::createStub(LoggerInterface::class));
+        $this->tokenService = new AnonymousAccessTokenService($this->hashService);
         $this->subject = new RecordAccessService($this->context, $this->tokenService);
     }
 
@@ -204,7 +204,7 @@ class RecordAccessServiceTest extends UnitTestCase
 
         self::assertSame(
             '',
-            $this->subject->getEditDenialReason($topic, $this->subject->generateAccessToken($topic), new ForumSettings(auth: 1)),
+            $this->subject->getEditDenialReason($topic, $this->generateAccessToken($topic), new ForumSettings(auth: 1)),
         );
     }
 
@@ -216,7 +216,7 @@ class RecordAccessServiceTest extends UnitTestCase
 
         self::assertSame(
             '',
-            $this->subject->getEditDenialReason($post, $this->subject->generateAccessToken($post), new ForumSettings(auth: 1)),
+            $this->subject->getEditDenialReason($post, $this->generateAccessToken($post), new ForumSettings(auth: 1)),
         );
     }
 
@@ -231,7 +231,7 @@ class RecordAccessServiceTest extends UnitTestCase
             RecordAccessService::REASON_UNAUTHORIZED,
             $this->subject->getEditDenialReason(
                 $topic,
-                $this->subject->generateAccessToken($postWithSameUid),
+                $this->generateAccessToken($postWithSameUid),
                 new ForumSettings(auth: 1),
             ),
         );
@@ -301,7 +301,7 @@ class RecordAccessServiceTest extends UnitTestCase
 
         self::assertSame(
             RecordAccessService::REASON_UNAUTHORIZED,
-            $this->subject->getEditDenialReason($topic, $this->subject->generateAccessToken($topic), new ForumSettings(auth: 2)),
+            $this->subject->getEditDenialReason($topic, $this->generateAccessToken($topic), new ForumSettings(auth: 2)),
         );
     }
 
@@ -313,7 +313,7 @@ class RecordAccessServiceTest extends UnitTestCase
 
         self::assertSame(
             RecordAccessService::REASON_UNAUTHORIZED,
-            $this->subject->getEditDenialReason($topic, $this->subject->generateAccessToken($topic), new ForumSettings(auth: 3)),
+            $this->subject->getEditDenialReason($topic, $this->generateAccessToken($topic), new ForumSettings(auth: 3)),
         );
     }
 
@@ -390,7 +390,7 @@ class RecordAccessServiceTest extends UnitTestCase
         $topic = $this->createTopic(5);
         $settings = new ForumSettings(auth: 1, emailIsMandatory: true, hideAtCreation: ['topic' => true]);
 
-        self::assertFalse($this->subject->isActivationAllowed($topic, $this->subject->generateAccessToken($topic), $settings));
+        self::assertFalse($this->subject->isActivationAllowed($topic, $this->generateAccessToken($topic), $settings));
     }
 
     #[Test]
@@ -473,14 +473,13 @@ class RecordAccessServiceTest extends UnitTestCase
         self::assertFalse($this->subject->isAuthor($this->createTopic(5, $this->createFrontendUser(9))));
     }
 
-    #[Test]
-    public function generateAccessTokenUsesTypeOfRecord(): void
+    /**
+     * Token of the links in the mails like the controllers generate it
+     */
+    private function generateAccessToken(Topic|Post $record): string
     {
-        $topic = $this->createTopic(5);
-        $post = $this->createPost(5);
+        $recordType = $record instanceof Topic ? RecordType::Topic : RecordType::Post;
 
-        self::assertSame($this->tokenService->generateToken('Topic', 5), $this->subject->generateAccessToken($topic));
-        self::assertSame($this->tokenService->generateToken('Post', 5), $this->subject->generateAccessToken($post));
-        self::assertNotSame($this->subject->generateAccessToken($topic), $this->subject->generateAccessToken($post));
+        return $this->tokenService->generateToken($recordType->getAccessTokenType(), (int)$record->getUid());
     }
 }
