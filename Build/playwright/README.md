@@ -9,7 +9,7 @@ TYPO3 14 project (default: `https://typo3-14.ddev.site`) with Mailpit.
   `ddev typo3 extension:setup`).
 - A sender address for the mails of pforum. Without it every mail fails with
   "You have forgotten to set a sender email address" (see `var/log/typo3_*.log`)
-  and the mail tests fail with the `mailNotSent` warning:
+  and creating a topic or post ends with the error page of TYPO3:
 
   ```bash
   ddev typo3 configuration:set EXTENSIONS/pforum/emailFromAddress forum-e2e@typo3-14.ddev.site

@@ -9,7 +9,6 @@ test.describe('Management of topics by the links of the mail', () => {
     const author = createAuthor('edit');
     const topic = createRecordData('Edit');
     await forum.createTopic(author, topic);
-    await forum.expectMailWasSent();
 
     const mail = await waitForLatestMessage(request, author.email, label('email.topic.subject'));
     await page.goto(findActionLink(mail, 'edit'));
@@ -31,7 +30,6 @@ test.describe('Management of topics by the links of the mail', () => {
     const author = createAuthor('delete');
     const topic = createRecordData('Delete');
     await forum.createTopic(author, topic);
-    await forum.expectMailWasSent();
 
     const mail = await waitForLatestMessage(request, author.email, label('email.topic.subject'));
     await page.goto(findActionLink(mail, 'delete'));
