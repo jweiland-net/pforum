@@ -117,17 +117,6 @@ export class ForumPage {
     await expect(this.flashMessage(label('topicCreated'))).toBeVisible();
   }
 
-  /**
-   * pforum shows a warning, if the mail to the author could not be sent
-   * (e.g. no sender in the extension configuration of pforum)
-   */
-  async expectMailWasSent(): Promise<void> {
-    await expect(
-      this.flashMessage(label('mailNotSent')),
-      'pforum could not send the mail. Check EXTENSIONS/pforum/emailFromAddress and var/log/typo3_*.log',
-    ).toHaveCount(0);
-  }
-
   async openTopic(title: string): Promise<void> {
     await this.openSeededForum();
     await this.topicLink(title).click();
