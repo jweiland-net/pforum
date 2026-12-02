@@ -109,8 +109,15 @@ class AdministrationController extends ActionController
 
     public function activateTopicAction(): ResponseInterface
     {
-        $topicRecord = $this->topicRepository->findHiddenObject($this->getRecordUid());
+        $uid = $this->getRecordUid();
+        $topicRecord = $this->topicRepository->findHiddenObject($uid);
         if (!$topicRecord instanceof Topic) {
+            $this->addFlashMessage(
+                'The topic with UID ' . $uid . ' does not exist anymore.',
+                'Topic not found',
+                ContextualFeedbackSeverity::ERROR,
+            );
+
             return $this->redirect('listHiddenTopics');
         }
 
@@ -128,8 +135,15 @@ class AdministrationController extends ActionController
 
     public function activatePostAction(): ResponseInterface
     {
-        $postRecord = $this->postRepository->findHiddenObject($this->getRecordUid());
+        $uid = $this->getRecordUid();
+        $postRecord = $this->postRepository->findHiddenObject($uid);
         if (!$postRecord instanceof Post) {
+            $this->addFlashMessage(
+                'The post with UID ' . $uid . ' does not exist anymore.',
+                'Post not found',
+                ContextualFeedbackSeverity::ERROR,
+            );
+
             return $this->redirect('listHiddenPosts');
         }
 
