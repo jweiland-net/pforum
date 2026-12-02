@@ -93,6 +93,11 @@ final readonly class CheckFalUploadsEventListener
         array $options,
         RequestInterface $request,
     ): ValidatorInterface {
-        return $this->validatorResolver->createValidator($className, $options, $request);
+        $validator = $this->validatorResolver->createValidator($className, $options, $request);
+        if (!$validator instanceof ValidatorInterface) {
+            throw new \RuntimeException(sprintf('The validator %s could not be created.', $className), 1764000002);
+        }
+
+        return $validator;
     }
 }
