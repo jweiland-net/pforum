@@ -51,7 +51,7 @@
 		"typo3-ter/pforum": "self.version"
 	},
 	"suggest": {
-		"jweiland/checkfaluploads": "Adds a mandatory rights checkbox to file uploads in pforum's forms. Requires a release of EXT:checkfaluploads, which supports TYPO3 14.",
+		"jweiland/checkfaluploads": "Adds a mandatory rights checkbox to file uploads in pforum's forms.",
 		"typo3/cms-rte-ckeditor": "Needed for the optional rich text editor (CKEditor 5) of the description of topics and posts (site setting pforum.form.richText.enable)."
 	},
 	"autoload": {
@@ -80,7 +80,7 @@
 				"providesPackages": {}
 			},
 			"extension-key": "pforum",
-			"version": "8.0.1",
+			"version": "9.0.0",
 			"web-dir": ".Build/public"
 		}
 	}

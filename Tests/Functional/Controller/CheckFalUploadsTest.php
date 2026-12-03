@@ -19,11 +19,10 @@ use PHPUnit\Framework\Attributes\Test;
 use TYPO3\TestingFramework\Core\Functional\FunctionalTestCase;
 
 /**
- * EXT:checkfaluploads has no release for TYPO3 14. So the functional tests
- * load a test double of the extension (Fixtures/Extensions/checkfaluploads)
- * and test the contract of pforum: the validator of the extension is added
- * to the image uploads of topics and posts. The integration of the real
- * extension is verified, as soon as it supports TYPO3 14.
+ * The functional tests load a test double of EXT:checkfaluploads
+ * (Fixtures/Extensions/checkfaluploads) and test the contract of pforum:
+ * the validator of the extension is added to the image uploads of topics
+ * and posts.
  */
 class CheckFalUploadsTest extends FunctionalTestCase
 {

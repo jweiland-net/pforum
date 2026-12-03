@@ -14,6 +14,7 @@ namespace JWeiland\Pforum\Controller;
 use JWeiland\Pforum\Domain\Repository\PostRepository;
 use JWeiland\Pforum\Domain\Repository\TopicRepository;
 use Psr\Http\Message\ResponseInterface;
+use TYPO3\CMS\Backend\Module\ModuleInterface;
 use TYPO3\CMS\Backend\Template\Components\ButtonBar;
 use TYPO3\CMS\Backend\Template\Components\ComponentFactory;
 use TYPO3\CMS\Backend\Template\ModuleTemplate;
@@ -21,6 +22,7 @@ use TYPO3\CMS\Backend\Template\ModuleTemplateFactory;
 use TYPO3\CMS\Core\Authentication\BackendUserAuthentication;
 use TYPO3\CMS\Core\Imaging\IconFactory;
 use TYPO3\CMS\Core\Imaging\IconSize;
+use TYPO3\CMS\Core\Localization\LanguageService;
 use TYPO3\CMS\Core\Type\ContextualFeedbackSeverity;
 use TYPO3\CMS\Extbase\Mvc\Controller\ActionController;
 use TYPO3Fluid\Fluid\View\TemplateAwareViewInterface;
@@ -72,9 +74,14 @@ class AdministrationController extends ActionController
 
     protected function createShortcutButton(): void
     {
+        $module = $this->request->getAttribute('module');
+        if (!$module instanceof ModuleInterface) {
+            return;
+        }
+
         $this->moduleTemplate->getDocHeaderComponent()->setShortcutContext(
-            $this->request->getAttribute('module')->getIdentifier(),
-            'Shortcut Button',
+            $module->getIdentifier(),
+            $this->getLanguageService()->sL($module->getTitle()),
         );
     }
 
@@ -129,5 +136,10 @@ class AdministrationController extends ActionController
     protected function getBackendUser(): BackendUserAuthentication
     {
         return $GLOBALS['BE_USER'];
+    }
+
+    private function getLanguageService(): LanguageService
+    {
+        return $GLOBALS['LANG'];
     }
 }

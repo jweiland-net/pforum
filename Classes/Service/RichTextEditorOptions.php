@@ -38,16 +38,16 @@ readonly class RichTextEditorOptions
      * @return array<string, mixed>
      */
     public function getEditorOptions(
-        ServerRequestInterface $request,
         RichTextSanitizerConfiguration $configuration,
         string $translationsPath,
+        ServerRequestInterface $request,
     ): array {
         $languageCode = $this->getLanguageCode($request);
 
         return [
             'language' => $languageCode,
             'allowedTags' => $configuration->allowedTags,
-            'translationUrl' => $this->getTranslationUrl($request, $languageCode, $translationsPath),
+            'translationUrl' => $this->getTranslationUrl($languageCode, $translationsPath, $request),
             'labels' => [
                 'openInNewTab' => LocalizationUtility::translate('richText.openInNewTab', 'pforum') ?? 'Open in a new tab',
             ],
@@ -65,7 +65,7 @@ readonly class RichTextEditorOptions
     /**
      * English is the built-in language of CKEditor and has no translation file
      */
-    private function getTranslationUrl(ServerRequestInterface $request, string $languageCode, string $translationsPath): string
+    private function getTranslationUrl(string $languageCode, string $translationsPath, ServerRequestInterface $request): string
     {
         if ($languageCode === 'en' || trim($translationsPath) === '') {
             return '';
