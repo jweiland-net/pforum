@@ -18,14 +18,12 @@ Upgrade to version 9.0.0
     `tt_content`, if you did not run it with pforum 8.
 *   The backend module "Pforum Administration" is part of the module group
     "Admin Tools" now. Check the module access of your backend groups.
-*   EXT:checkfaluploads needs a release, which supports TYPO3 14.
 *   The tokens of new mail links are signed with SHA3-256. Links of mails
     sent by pforum 8 stay valid.
-*   The preview of the plugin is rendered by
-    `AddPluginPreviewDataEventListener`. The template gets the variables
-    `record` (a record object of TYPO3 14) and `pforum` only. Replace fields
-    of the content element like `{header}` by `{record.header}` in your
-    overrides of the template.
+*   The template of the plugin preview gets the variable `record` only, a
+    record object of TYPO3 14. The data of pforum is the property `pforum`
+    of the record. Replace `{header}` by `{record.header}` and `{pforum}` by
+    `{record.pforum}` in your overrides of the template.
 
 ..  _upgrade-8-0-1:
 
