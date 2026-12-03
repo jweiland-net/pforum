@@ -218,7 +218,7 @@ class RichTextDescriptionServiceTest extends UnitTestCase
         $this->richTextEditorOptions
             ->expects($this->once())
             ->method('getEditorOptions')
-            ->with($request, $configuration, 'EXT:foo/')
+            ->with($configuration, 'EXT:foo/', $request)
             ->willReturn(['language' => 'de', 'allowedTags' => ['p', 'strong']]);
         $this->rteContentConverter->expects($this->never())->method('convertHtmlToPlainText');
 
