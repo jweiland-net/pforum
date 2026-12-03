@@ -94,7 +94,7 @@ class RichTextEditorOptionsTest extends UnitTestCase
     {
         $this->mockTranslation('In neuem Tab oeffnen');
 
-        $options = $this->subject->getEditorOptions($this->createRequest('en-US'), $this->createConfiguration(), 'EXT:foo/');
+        $options = $this->subject->getEditorOptions($this->createConfiguration(), 'EXT:foo/', $this->createRequest('en-US'));
 
         self::assertSame(['p', 'strong', 'h2'], $options['allowedTags']);
         self::assertSame(['openInNewTab' => 'In neuem Tab oeffnen'], $options['labels']);
@@ -105,7 +105,7 @@ class RichTextEditorOptionsTest extends UnitTestCase
     {
         $this->mockTranslation(null);
 
-        $options = $this->subject->getEditorOptions($this->createRequest('en-US'), $this->createConfiguration(), '');
+        $options = $this->subject->getEditorOptions($this->createConfiguration(), '', $this->createRequest('en-US'));
 
         self::assertSame(['openInNewTab' => 'Open in a new tab'], $options['labels']);
     }
@@ -116,7 +116,7 @@ class RichTextEditorOptionsTest extends UnitTestCase
         $this->mockTranslation(null);
         $this->systemResourceFactory->expects($this->never())->method('createPublicResource');
 
-        $options = $this->subject->getEditorOptions($this->createRequest(null), $this->createConfiguration(), 'EXT:foo/translations/');
+        $options = $this->subject->getEditorOptions($this->createConfiguration(), 'EXT:foo/translations/', $this->createRequest(null));
 
         self::assertSame('en', $options['language']);
         self::assertSame('', $options['translationUrl']);
@@ -129,7 +129,7 @@ class RichTextEditorOptionsTest extends UnitTestCase
         $this->systemResourceFactory->expects($this->never())->method('createPublicResource');
         $this->resourcePublisher->expects($this->never())->method('generateUri');
 
-        $options = $this->subject->getEditorOptions($this->createRequest('en-GB'), $this->createConfiguration(), 'EXT:foo/translations/');
+        $options = $this->subject->getEditorOptions($this->createConfiguration(), 'EXT:foo/translations/', $this->createRequest('en-GB'));
 
         self::assertSame('en', $options['language']);
         self::assertSame('', $options['translationUrl']);
@@ -164,7 +164,7 @@ class RichTextEditorOptionsTest extends UnitTestCase
             ->willReturn($resource);
         $this->resourcePublisher->expects($this->once())->method('generateUri')->with($resource, $request)->willReturn($uri);
 
-        $options = $this->subject->getEditorOptions($request, $this->createConfiguration(), 'EXT:foo/translations/');
+        $options = $this->subject->getEditorOptions($this->createConfiguration(), 'EXT:foo/translations/', $request);
 
         self::assertSame($languageCode, $options['language']);
         self::assertSame('/typo3conf/ext/foo/translations/' . $languageCode . '.js', $options['translationUrl']);
@@ -181,7 +181,7 @@ class RichTextEditorOptionsTest extends UnitTestCase
             ->willReturn(self::createStub(PublicResourceInterface::class));
         $this->resourcePublisher->method('generateUri')->willReturn(new Uri('/de.js'));
 
-        $this->subject->getEditorOptions($this->createRequest('de-DE'), $this->createConfiguration(), "  EXT:foo/translations// \n");
+        $this->subject->getEditorOptions($this->createConfiguration(), "  EXT:foo/translations// \n", $this->createRequest('de-DE'));
     }
 
     #[Test]
@@ -190,7 +190,7 @@ class RichTextEditorOptionsTest extends UnitTestCase
         $this->mockTranslation(null);
         $this->systemResourceFactory->expects($this->never())->method('createPublicResource');
 
-        $options = $this->subject->getEditorOptions($this->createRequest('de-DE'), $this->createConfiguration(), '   ');
+        $options = $this->subject->getEditorOptions($this->createConfiguration(), '   ', $this->createRequest('de-DE'));
 
         self::assertSame('de', $options['language']);
         self::assertSame('', $options['translationUrl']);
@@ -202,7 +202,7 @@ class RichTextEditorOptionsTest extends UnitTestCase
         $this->mockTranslation(null);
         $this->systemResourceFactory->method('createPublicResource')->willThrowException(new SystemResourceException('missing', 1));
 
-        $options = $this->subject->getEditorOptions($this->createRequest('de-DE'), $this->createConfiguration(), 'EXT:foo');
+        $options = $this->subject->getEditorOptions($this->createConfiguration(), 'EXT:foo', $this->createRequest('de-DE'));
 
         self::assertSame('', $options['translationUrl']);
     }
