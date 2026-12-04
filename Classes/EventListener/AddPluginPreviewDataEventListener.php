@@ -14,13 +14,14 @@ namespace JWeiland\Pforum\EventListener;
 use TYPO3\CMS\Backend\Utility\BackendUtility;
 use TYPO3\CMS\Backend\View\Event\PageContentPreviewRenderingEvent;
 use TYPO3\CMS\Core\Attribute\AsEventListener;
-use TYPO3\CMS\Core\Service\FlexFormService;
+use TYPO3\CMS\Core\Configuration\FlexForm\FlexFormTools;
+use TYPO3\CMS\Core\Domain\Record;
 
 /**
  * Prepares the data of the preview of the Forum plugin in the page module.
  * The preview itself is the Fluid template of page TSconfig
  * "mod.web_layout.tt_content.preview.pforum_forum", rendered by TYPO3. The
- * template gets the variable "pforum" with:
+ * record of the template gets the property "pforum" with:
  *
  * - settings: the settings of the FlexForm
  * - detailPageTitle: the title of the detail page. The relations of a
@@ -35,31 +36,35 @@ final readonly class AddPluginPreviewDataEventListener
     private const CTYPE = 'pforum_forum';
 
     public function __construct(
-        private FlexFormService $flexFormService,
+        private FlexFormTools $flexFormTools,
     ) {}
 
     public function __invoke(PageContentPreviewRenderingEvent $event): void
     {
-        if ($event->getTable() !== 'tt_content' || $event->getRecordType() !== self::CTYPE) {
+        $record = $event->getRecord();
+        if ($event->getTable() !== 'tt_content' || $event->getRecordType() !== self::CTYPE || !$record instanceof Record) {
             return;
         }
 
-        $record = $event->getRecord();
-        $settings = $this->getSettings((string)($record['pi_flexform'] ?? ''));
-        $record['pforum'] = [
+        $rawRecord = $record->getRawRecord();
+        $settings = $this->getSettings($rawRecord->has('pi_flexform') ? $rawRecord->get('pi_flexform') : '');
+        $properties = $record->toArray();
+        $properties['pforum'] = [
             'settings' => $settings,
             'detailPageTitle' => $this->getPageTitle($settings['pidOfDetailPage'] ?? 0),
         ];
 
-        $event->setRecord($record);
+        $event->setRecord(new Record($rawRecord, $properties, $record->getSystemProperties()));
     }
 
     /**
      * @return array<string, mixed>
      */
-    private function getSettings(string $flexForm): array
+    private function getSettings(mixed $flexForm): array
     {
-        $settings = $flexForm === '' ? [] : $this->flexFormService->convertFlexFormContentToArray($flexForm)['settings'] ?? [];
+        $settings = is_string($flexForm) && $flexForm !== ''
+            ? $this->flexFormTools->convertFlexFormContentToArray($flexForm)['settings'] ?? []
+            : [];
 
         return is_array($settings) ? $settings : [];
     }
