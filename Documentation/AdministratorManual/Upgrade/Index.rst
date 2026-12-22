@@ -7,6 +7,24 @@ Updating
 
 If you update `pforum` to a newer version, please read this section carefully!
 
+..  _upgrade-9-0-0:
+
+Upgrade to version 9.0.0
+========================
+
+*   pforum 9 requires TYPO3 14.3 and PHP 8.2. Use pforum 8 for TYPO3 13.4.
+*   Run the upgrade wizard "[pforum] Migrate plugins to Content Elements"
+    before the database analyzer removes the column `list_type` of
+    `tt_content`, if you did not run it with pforum 8.
+*   The backend module "Pforum Administration" is part of the module group
+    "Admin Tools" now. Check the module access of your backend groups.
+*   The tokens of new mail links are signed with SHA3-256. Links of mails
+    sent by pforum 8 stay valid.
+*   The template of the plugin preview gets the variable `record` only, a
+    record object of TYPO3 14. The data of pforum is the property `pforum`
+    of the record. Replace `{header}` by `{record.header}` and `{pforum}` by
+    `{record.pforum}` in your overrides of the template.
+
 ..  _upgrade-8-0-1:
 
 Upgrade to version 8.0.1

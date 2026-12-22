@@ -7,6 +7,26 @@
 ChangeLog
 =========
 
+Version 9.0.0
+=============
+
+*   [!!!][TASK] Add compatibility with TYPO3 14.3 LTS and remove compatibility with TYPO3 13.4. PHP 8.2 is the
+    minimum version.
+*   [!!!][TASK] Move the backend module into the module group "Admin Tools" (`admin`, formerly `tools`)
+*   [!!!][TASK] Add the data of the plugin preview as property `pforum` to the `record` object of TYPO3 14
+*   [TASK] Sign the tokens of the mail links with SHA3-256. Links of mails sent before stay valid.
+*   [TASK] Use the Extbase attributes of namespace `TYPO3\CMS\Extbase\Attribute` with named arguments
+*   [TASK] Register the FlexForm of the plugin with `ExtensionUtility::registerPlugin()`
+*   [TASK] Read the FlexForm of the plugin preview with `FlexFormTools`
+*   [TASK] Resolve the CKEditor translations with the system resource API
+*   [TASK] Move the upgrade wizards to the upgrade API of EXT:core
+*   [TASK] Remove `ctrl.searchFields` from TCA
+*   [TASK] Analyze the code with PHPStan level 9
+*   [TASK] Add unit, functional and Playwright end-to-end tests
+*   [BUGFIX] Remove CDATA sections from rich text descriptions
+*   [BUGFIX] Skip the upload folder and checkfaluploads listeners, if the request has no topic or post
+*   [BUGFIX] Show an error in the backend module, if a record to activate does not exist anymore
+
 Version 8.0.1
 =============
 
