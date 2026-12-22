@@ -14,12 +14,15 @@ namespace JWeiland\Pforum\Controller;
 use JWeiland\Pforum\Domain\Repository\PostRepository;
 use JWeiland\Pforum\Domain\Repository\TopicRepository;
 use Psr\Http\Message\ResponseInterface;
+use TYPO3\CMS\Backend\Module\ModuleInterface;
 use TYPO3\CMS\Backend\Template\Components\ButtonBar;
+use TYPO3\CMS\Backend\Template\Components\ComponentFactory;
 use TYPO3\CMS\Backend\Template\ModuleTemplate;
 use TYPO3\CMS\Backend\Template\ModuleTemplateFactory;
 use TYPO3\CMS\Core\Authentication\BackendUserAuthentication;
 use TYPO3\CMS\Core\Imaging\IconFactory;
 use TYPO3\CMS\Core\Imaging\IconSize;
+use TYPO3\CMS\Core\Localization\LanguageService;
 use TYPO3\CMS\Core\Type\ContextualFeedbackSeverity;
 use TYPO3\CMS\Extbase\Mvc\Controller\ActionController;
 use TYPO3Fluid\Fluid\View\TemplateAwareViewInterface;
@@ -37,6 +40,7 @@ class AdministrationController extends ActionController
         private readonly PostRepository $postRepository,
         private readonly ModuleTemplateFactory $moduleTemplateFactory,
         private readonly IconFactory $iconFactory,
+        private readonly ComponentFactory $componentFactory,
     ) {}
 
     /**
@@ -61,7 +65,7 @@ class AdministrationController extends ActionController
 
         // Back Button Rendering for the Backend Module
         $uriBuilder = $this->uriBuilder;
-        $button = $buttonBar->makeLinkButton()
+        $button = $this->componentFactory->createLinkButton()
             ->setHref($uriBuilder->reset()->uriFor('index', [], 'Administration'))
             ->setTitle('Back')
             ->setIcon($this->iconFactory->getIcon('actions-view-go-back', IconSize::SMALL));
@@ -70,11 +74,15 @@ class AdministrationController extends ActionController
 
     protected function createShortcutButton(): void
     {
-        $buttonBar = $this->moduleTemplate->getDocHeaderComponent()->getButtonBar();
-        $shortcutButton = $buttonBar->makeShortcutButton()
-            ->setRouteIdentifier($this->request->getAttribute('module')->getIdentifier())
-            ->setDisplayName('Shortcut Button');
-        $buttonBar->addButton($shortcutButton, ButtonBar::BUTTON_POSITION_RIGHT);
+        $module = $this->request->getAttribute('module');
+        if (!$module instanceof ModuleInterface) {
+            return;
+        }
+
+        $this->moduleTemplate->getDocHeaderComponent()->setShortcutContext(
+            $module->getIdentifier(),
+            $this->getLanguageService()->sL($module->getTitle()),
+        );
     }
 
     public function indexAction(): ResponseInterface
@@ -128,5 +136,10 @@ class AdministrationController extends ActionController
     protected function getBackendUser(): BackendUserAuthentication
     {
         return $GLOBALS['BE_USER'];
+    }
+
+    private function getLanguageService(): LanguageService
+    {
+        return $GLOBALS['LANG'];
     }
 }

@@ -93,9 +93,9 @@ readonly class RichTextDescriptionService
 
         $configuration = $this->richTextSanitizer->getConfiguration($this->getRecordType($record)->getTable(), self::COLUMN);
         $options = $this->richTextEditorOptions->getEditorOptions(
-            $request,
             $configuration,
             (string)($this->getRichTextSettings($settings)['translationsPath'] ?? ''),
+            $request,
         );
 
         return [
