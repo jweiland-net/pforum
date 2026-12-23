@@ -13,10 +13,12 @@ namespace JWeiland\Pforum\EventListener;
 
 use JWeiland\Pforum\Event\PreProcessControllerActionEvent;
 use JWeiland\Pforum\Traits\IsValidEventListenerRequestTrait;
+use JWeiland\Pforum\Utility\TypeCaster;
 use JWeiland\Pforum\Validation\Validator\AnonymousUserValidator;
 use TYPO3\CMS\Core\Attribute\AsEventListener;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
 use TYPO3\CMS\Extbase\Validation\Validator\ConjunctionValidator;
+use TYPO3\CMS\Extbase\Validation\Validator\ValidatorInterface;
 use TYPO3\CMS\Extbase\Validation\ValidatorResolver;
 
 /**
@@ -52,12 +54,13 @@ final readonly class AddAnonymousUserValidatorEventListener
         $argumentName = strtolower($event->getControllerName());
         if (
             !$this->isValidRequest($event)
-            || (int)($settings['auth'] ?? 1) !== 1
+            || TypeCaster::toInt($settings['auth'] ?? 1) !== 1
             || !$event->getArguments()->hasArgument($argumentName)
         ) {
             return;
         }
 
+        /** @var AnonymousUserValidator $anonymousUserValidator */
         $anonymousUserValidator = $this->validatorResolver->createValidator(
             AnonymousUserValidator::class,
             [
@@ -75,7 +78,7 @@ final readonly class AddAnonymousUserValidatorEventListener
         }
 
         $conjunctionValidator = GeneralUtility::makeInstance(ConjunctionValidator::class);
-        if ($validator !== null) {
+        if ($validator instanceof ValidatorInterface) {
             $conjunctionValidator->addValidator($validator);
         }
         $conjunctionValidator->addValidator($anonymousUserValidator);

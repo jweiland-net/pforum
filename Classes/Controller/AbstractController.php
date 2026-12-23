@@ -27,6 +27,7 @@ use JWeiland\Pforum\Security\AnonymousAccessTokenService;
 use JWeiland\Pforum\Service\PathSegmentService;
 use JWeiland\Pforum\Service\RecordAccessService;
 use JWeiland\Pforum\Service\RichTextDescriptionService;
+use JWeiland\Pforum\Utility\TypeCaster;
 use Psr\Http\Message\ResponseInterface;
 use TYPO3\CMS\Core\Http\PropagateResponseException;
 use TYPO3\CMS\Core\Type\ContextualFeedbackSeverity;
@@ -34,6 +35,7 @@ use TYPO3\CMS\Core\Utility\GeneralUtility;
 use TYPO3\CMS\Extbase\Configuration\ConfigurationManagerInterface;
 use TYPO3\CMS\Extbase\Mvc\Controller\ActionController;
 use TYPO3\CMS\Extbase\Mvc\Controller\Arguments;
+use TYPO3\CMS\Extbase\Mvc\Exception\NoSuchActionException;
 use TYPO3\CMS\Extbase\Persistence\Generic\PersistenceManager;
 use TYPO3\CMS\Extbase\Persistence\Generic\Session;
 use TYPO3\CMS\Extbase\Utility\LocalizationUtility;
@@ -149,7 +151,12 @@ class AbstractController extends ActionController
 
         $this->request = $actionEvent->getRequest();
         $this->arguments = $actionEvent->getArguments();
-        $this->actionMethodName = $this->resolveActionMethodName();
+        $actionMethodName = $this->resolveActionMethodName();
+        if ($actionMethodName === '') {
+            throw new NoSuchActionException('The resolved action method name is empty.', 1764000001);
+        }
+
+        $this->actionMethodName = $actionMethodName;
     }
 
     /**
@@ -194,11 +201,11 @@ class AbstractController extends ActionController
         $argument = $this->request->hasArgument($recordType->getArgumentName())
             ? $this->request->getArgument($recordType->getArgumentName())
             : 0;
-        $record = $this->findRecord($recordType, (int)(is_array($argument) ? ($argument['__identity'] ?? 0) : $argument));
-        $token = $this->request->hasArgument('token') ? (string)$this->request->getArgument('token') : '';
+        $record = $this->findRecord($recordType, TypeCaster::toInt(is_array($argument) ? ($argument['__identity'] ?? 0) : $argument));
+        $token = $this->request->hasArgument('token') ? TypeCaster::toString($this->request->getArgument('token')) : '';
 
         $denialReason = $this->recordAccessService->getEditDenialReason($record, $token, $this->getForumSettings());
-        if ($denialReason === '' && is_array($argument) && !$this->isAnonymousUserOfRecord($record, $argument)) {
+        if ($denialReason === '' && is_array($argument) && !$this->isAnonymousUserOfRecord($record, TypeCaster::toStringKeyedArray($argument))) {
             $denialReason = RecordAccessService::REASON_UNAUTHORIZED;
         }
 
@@ -206,7 +213,7 @@ class AbstractController extends ActionController
             throw new PropagateResponseException($this->redirectWithMessage($denialReason, ContextualFeedbackSeverity::ERROR), 1763890804);
         }
 
-        $this->session->registerObject($record, (string)$record->getUid());
+        $this->session->registerObject($record, (string)TypeCaster::toInt($record->getUid()));
     }
 
     /**

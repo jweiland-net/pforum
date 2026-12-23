@@ -5,8 +5,9 @@
 <f:comment>
     <!--
     Preview of the Forum plugin in the page module. Registered in page
-    TSconfig "mod.web_layout.tt_content.preview.pforum_forum". The variable
-    "pforum" is added by AddPluginPreviewDataEventListener.
+    TSconfig "mod.web_layout.tt_content.preview.pforum_forum" and rendered
+    by TYPO3. The property "pforum" of the record is added by
+    AddPluginPreviewDataEventListener.
     -->
 </f:comment>
 <f:variable name="languageFile" value="LLL:EXT:pforum/Resources/Private/Language/locallang_db.xlf"/>
@@ -17,12 +18,12 @@
     {f:translate(key: '{languageFile}:plugin.pforum.description')}
 </p>
 
-<f:if condition="{pforum.detailPageTitle}">
+<f:if condition="{record.pforum.detailPageTitle}">
     <table class="table table-sm">
         <tbody>
         <tr>
             <th scope="row">{f:translate(key: '{flexFormLanguageFile}:pidOfDetailPage')}</th>
-            <td>{pforum.detailPageTitle} [{pforum.settings.pidOfDetailPage}]</td>
+            <td>{record.pforum.detailPageTitle} [{record.pforum.settings.pidOfDetailPage}]</td>
         </tr>
         </tbody>
     </table>

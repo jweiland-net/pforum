@@ -13,6 +13,7 @@ namespace JWeiland\Pforum\EventListener;
 
 use JWeiland\Pforum\Event\PreProcessControllerActionEvent;
 use JWeiland\Pforum\Traits\IsValidEventListenerRequestTrait;
+use JWeiland\Pforum\Utility\TypeCaster;
 use TYPO3\CMS\Core\Attribute\AsEventListener;
 
 /**
@@ -45,13 +46,15 @@ final readonly class ApplyUploadFolderEventListener
             return;
         }
 
-        $uploadFolder = (string)($controllerActionEvent->getSettings()['new']['uploadFolder'] ?? '');
+        $uploadFolder = TypeCaster::toString(
+            TypeCaster::toArray($controllerActionEvent->getSettings()['new'] ?? [])['uploadFolder'] ?? '',
+        );
         if ($uploadFolder === '') {
             return;
         }
 
         $argumentName = $this->getArgumentName($controllerActionEvent);
-        if ($argumentName === '') {
+        if ($argumentName === '' || !$controllerActionEvent->getArguments()->hasArgument($argumentName)) {
             return;
         }
 

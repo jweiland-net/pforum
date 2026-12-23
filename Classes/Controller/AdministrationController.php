@@ -11,15 +11,21 @@ declare(strict_types=1);
 
 namespace JWeiland\Pforum\Controller;
 
+use JWeiland\Pforum\Domain\Model\Post;
+use JWeiland\Pforum\Domain\Model\Topic;
 use JWeiland\Pforum\Domain\Repository\PostRepository;
 use JWeiland\Pforum\Domain\Repository\TopicRepository;
+use JWeiland\Pforum\Utility\TypeCaster;
 use Psr\Http\Message\ResponseInterface;
+use TYPO3\CMS\Backend\Module\ModuleInterface;
 use TYPO3\CMS\Backend\Template\Components\ButtonBar;
+use TYPO3\CMS\Backend\Template\Components\ComponentFactory;
 use TYPO3\CMS\Backend\Template\ModuleTemplate;
 use TYPO3\CMS\Backend\Template\ModuleTemplateFactory;
 use TYPO3\CMS\Core\Authentication\BackendUserAuthentication;
 use TYPO3\CMS\Core\Imaging\IconFactory;
 use TYPO3\CMS\Core\Imaging\IconSize;
+use TYPO3\CMS\Core\Localization\LanguageService;
 use TYPO3\CMS\Core\Type\ContextualFeedbackSeverity;
 use TYPO3\CMS\Extbase\Mvc\Controller\ActionController;
 use TYPO3Fluid\Fluid\View\TemplateAwareViewInterface;
@@ -37,6 +43,7 @@ class AdministrationController extends ActionController
         private readonly PostRepository $postRepository,
         private readonly ModuleTemplateFactory $moduleTemplateFactory,
         private readonly IconFactory $iconFactory,
+        private readonly ComponentFactory $componentFactory,
     ) {}
 
     /**
@@ -61,7 +68,7 @@ class AdministrationController extends ActionController
 
         // Back Button Rendering for the Backend Module
         $uriBuilder = $this->uriBuilder;
-        $button = $buttonBar->makeLinkButton()
+        $button = $this->componentFactory->createLinkButton()
             ->setHref($uriBuilder->reset()->uriFor('index', [], 'Administration'))
             ->setTitle('Back')
             ->setIcon($this->iconFactory->getIcon('actions-view-go-back', IconSize::SMALL));
@@ -70,11 +77,15 @@ class AdministrationController extends ActionController
 
     protected function createShortcutButton(): void
     {
-        $buttonBar = $this->moduleTemplate->getDocHeaderComponent()->getButtonBar();
-        $shortcutButton = $buttonBar->makeShortcutButton()
-            ->setRouteIdentifier($this->request->getAttribute('module')->getIdentifier())
-            ->setDisplayName('Shortcut Button');
-        $buttonBar->addButton($shortcutButton, ButtonBar::BUTTON_POSITION_RIGHT);
+        $module = $this->request->getAttribute('module');
+        if (!$module instanceof ModuleInterface) {
+            return;
+        }
+
+        $this->moduleTemplate->getDocHeaderComponent()->setShortcutContext(
+            $module->getIdentifier(),
+            $this->getLanguageService()->sL($module->getTitle()),
+        );
     }
 
     public function indexAction(): ResponseInterface
@@ -98,7 +109,18 @@ class AdministrationController extends ActionController
 
     public function activateTopicAction(): ResponseInterface
     {
-        $topicRecord = $this->topicRepository->findHiddenObject($this->request->getArgument('record'));
+        $uid = $this->getRecordUid();
+        $topicRecord = $this->topicRepository->findHiddenObject($uid);
+        if (!$topicRecord instanceof Topic) {
+            $this->addFlashMessage(
+                'The topic with UID ' . $uid . ' does not exist anymore.',
+                'Topic not found',
+                ContextualFeedbackSeverity::ERROR,
+            );
+
+            return $this->redirect('listHiddenTopics');
+        }
+
         $topicRecord->setHidden(false);
         $this->topicRepository->update($topicRecord);
         $this->addFlashMessage(
@@ -113,7 +135,18 @@ class AdministrationController extends ActionController
 
     public function activatePostAction(): ResponseInterface
     {
-        $postRecord = $this->postRepository->findHiddenObject($this->request->getArgument('record'));
+        $uid = $this->getRecordUid();
+        $postRecord = $this->postRepository->findHiddenObject($uid);
+        if (!$postRecord instanceof Post) {
+            $this->addFlashMessage(
+                'The post with UID ' . $uid . ' does not exist anymore.',
+                'Post not found',
+                ContextualFeedbackSeverity::ERROR,
+            );
+
+            return $this->redirect('listHiddenPosts');
+        }
+
         $postRecord->setHidden(false);
         $this->postRepository->update($postRecord);
         $this->addFlashMessage(
@@ -127,6 +160,26 @@ class AdministrationController extends ActionController
 
     protected function getBackendUser(): BackendUserAuthentication
     {
-        return $GLOBALS['BE_USER'];
+        $backendUser = $GLOBALS['BE_USER'] ?? null;
+        if (!$backendUser instanceof BackendUserAuthentication) {
+            throw new \RuntimeException('The backend module requires a backend user.', 1764000003);
+        }
+
+        return $backendUser;
+    }
+
+    private function getRecordUid(): int
+    {
+        return $this->request->hasArgument('record') ? TypeCaster::toInt($this->request->getArgument('record')) : 0;
+    }
+
+    private function getLanguageService(): LanguageService
+    {
+        $languageService = $GLOBALS['LANG'] ?? null;
+        if (!$languageService instanceof LanguageService) {
+            throw new \RuntimeException('The backend module requires a language service.', 1764000004);
+        }
+
+        return $languageService;
     }
 }
